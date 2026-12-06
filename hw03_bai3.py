@@ -1,9 +1,26 @@
 import os
 import re
+import tarfile
 import time
+import urllib.request
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.svm import LinearSVC
 from sklearn.metrics import accuracy_score, f1_score
+
+
+IMDB_URL = "https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz"
+
+
+def ensure_imdb_dataset(base_dir="aclImdb", tar_path="aclImdb_v1.tar.gz"):
+    if os.path.exists(os.path.join(base_dir, "train")) and os.path.exists(os.path.join(base_dir, "test")):
+        return
+    if not os.path.exists(tar_path):
+        print(f"Đang tải bộ dữ liệu IMDB từ {IMDB_URL} ...")
+        urllib.request.urlretrieve(IMDB_URL, tar_path)
+    print("Đang giải nén bộ dữ liệu IMDB...")
+    with tarfile.open(tar_path, "r:gz") as tar:
+        tar.extractall(filter="data")
+    print("Hoàn tất chuẩn bị dữ liệu.")
 
 
 def load_imdb_split(split_dir):
@@ -28,6 +45,7 @@ def clean_text(text):
 
 def main():
     base_dir = "aclImdb"
+    ensure_imdb_dataset(base_dir=base_dir)
     print("Đang nạp dữ liệu IMDB...")
     X_train, y_train = load_imdb_split(os.path.join(base_dir, "train"))
     X_test, y_test = load_imdb_split(os.path.join(base_dir, "test"))
