@@ -1,5 +1,6 @@
 import os
 import re
+import sys
 import tarfile
 import time
 import urllib.request
@@ -19,7 +20,10 @@ def ensure_imdb_dataset(base_dir="aclImdb", tar_path="aclImdb_v1.tar.gz"):
         urllib.request.urlretrieve(IMDB_URL, tar_path)
     print("Đang giải nén bộ dữ liệu IMDB...")
     with tarfile.open(tar_path, "r:gz") as tar:
-        tar.extractall(filter="data")
+        if sys.version_info >= (3, 12):
+            tar.extractall(filter="data")
+        else:
+            tar.extractall()
     print("Hoàn tất chuẩn bị dữ liệu.")
 
 
